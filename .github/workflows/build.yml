@@ -1,1 +1,28 @@
+name: Build APK
 
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: コードを取得
+        uses: actions/checkout@v4
+
+      - name: BuildozerでAPKをビルド (debug)
+        uses: ArtemSBulgakov/buildozer-action@v1
+        id: buildozer
+        with:
+          workdir: .
+          buildozer_version: stable
+          command: buildozer android debug
+
+      - name: APKを成果物 (Artifacts) にアップロード
+        uses: actions/upload-artifact@v4
+        with:
+          name: frlg-converter-apk
+          path: bin/*.apk
+          if-no-files-found: error
